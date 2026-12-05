@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corail, entraînement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm study tool, clear working parts
+   IDEA a reef that grows: each skill of the mission is a coral that grows with what you master
+   PICTURE the reef band: nine corals drawn from your level, each one opens its module
+   COLOUR deep sea band, white workspace, coral accent, sea teal for what is acquired
+   TYPE Familjen Grotesk 700 + Inter
+   LAYOUT title and figures across, reef full width beneath, then study card with a side column; phone: title, reef 3x3, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b171c);--ink:light-dark(#0d1f26,#e6f0f2);--mut:light-dark(#4b6770,#9fb6bd);--line:light-dark(#d3e2e5,#24414b);--tint:light-dark(#eef5f6,#11252c);--sea:light-dark(#0b3d4f,#041b24);--sea2:light-dark(#0f5a6e,#082f3c);--coral:light-dark(#d63a24,#ff7a66);--oncoral:light-dark(#ffffff,#2a0b06);--ok:light-dark(#137a6b,#4cc7b2);--onok:light-dark(#ffffff,#04241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.btn:hover{border-color:var(--ink)}.btn.main{background:var(--coral);border-color:var(--coral);color:var(--oncoral)}.btn.ok{background:var(--ok);border-color:var(--ok);color:var(--onok)}
+.small{font-size:14px;color:var(--mut);margin:6px 0 12px}
+kbd{font:600 12px Inter,sans-serif;opacity:.7;margin-left:6px}@media(hover:none){kbd{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band reef">
+<style>
+.reef{background:linear-gradient(180deg,var(--sea2),var(--sea));color:#eaf6f8}
+.top{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+.top p{margin:10px 0 0;max-width:58ch;color:#cfe5ea}
+.stats{display:flex;flex-wrap:wrap;gap:10px 30px}
+.stat b{display:block;font:700 clamp(28px,3.4vw,36px)/1 "Familjen Grotesk",sans-serif;color:#fff;white-space:nowrap}
+.stat b small{font-size:.5em;color:#b9d6dd;margin-left:2px}
+.stat span{font-size:13px;color:#b9d6dd}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.reef .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.reef .btn.main{background:var(--coral);border-color:var(--coral);color:var(--oncoral)}
+.reef .btn[aria-current=true]{background:#fff;color:#0b3d4f;border-color:#fff}
+.reefrow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:24px;border-bottom:2px solid rgba(255,255,255,.14)}
+.rc{background:none;border:0;padding:0 4px 10px;color:#eaf6f8;text-align:left;border-radius:12px 12px 0 0}
+.rc:hover{background:rgba(255,255,255,.07)}.rc[aria-current=true]{background:rgba(255,255,255,.13)}
+.rc svg{display:block;width:100%;height:clamp(78px,12vw,150px)}
+.rc .hl path{stroke-width:.9px}
+.rc .nm{display:block;font-size:14px;line-height:1.25;font-weight:600}
+.rc .pc{font-size:13px;color:#b9d6dd;white-space:nowrap}
+.legend{font-size:13px;color:#b9d6dd;margin:10px 0 0}
+.pulse svg{animation:grow .8s ease}
+@keyframes grow{40%{transform:translateY(-5px) scale(1.04)}}
+@media(max-width:760px){.reefrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Corail, entraînement</h1>
+      <p>Les compétences de la mission, à réviser par petites sessions avant l'entretien avec l'équipe Wavestone : fiches, flashcards, quiz et oraux chronométrés.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="acts">
+    <button class="btn main" data-a="session">Session du jour</button>
+    <button class="btn" data-a="simu">Simulation d'entretien</button>
+    <button class="btn" data-a="glos">Glossaire</button>
+  </div>
+  <div class="reefrow" id="reefrow"></div>
+  <p class="legend">Chaque corail grandit avec ton niveau dans la compétence. Touche-le pour ouvrir le module.</p>
+</div>
+</header>
+
+<main class="band" id="work">
+<style>
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px 48px;align-items:start}
+@media(max-width:980px){.ws{grid-template-columns:minmax(0,1fr)}}
+.mh h2{font-size:clamp(28px,3.6vw,40px);text-wrap:balance}
+.mh p{margin:8px 0 0;color:var(--mut);max-width:64ch}
+.lvl{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px;color:var(--mut)}
+.meter{flex:1;max-width:320px;height:8px;background:var(--tint);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .5s}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:18px 0 20px;border-bottom:1px solid var(--line)}
+.tab{min-height:44px;padding:8px 14px;border:0;background:none;border-bottom:3px solid transparent;font-weight:600;color:var(--mut)}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--coral)}
+.nohead{margin-top:20px}
+.rh{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mut);margin-bottom:12px}
+.prog{flex:1;max-width:200px;height:6px;background:var(--tint);border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--coral)}
+.sc{background:var(--tint);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,40px);min-height:290px;display:flex;flex-direction:column;gap:14px}
+.sc[data-a=flip]{cursor:pointer}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
+.dots{display:inline-flex;gap:4px;align-items:center}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ok)}.dots i.on{background:var(--ok)}
+.term{font:700 clamp(28px,4.2vw,42px)/1.08 "Familjen Grotesk",sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.def{font-size:18px;margin:0;max-width:62ch}
+.hint{color:var(--mut);margin:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.qq{font:600 clamp(19px,2.4vw,23px)/1.35 Inter,sans-serif}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.opt:hover:not(:disabled){border-color:var(--ink)}.opt:disabled{cursor:default}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--tint);font-size:13px;font-weight:600}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--bg))}
+.opt.dim{opacity:.55}
+.exp{margin:2px 0 0}
+.oq{font:700 clamp(23px,3.2vw,32px)/1.12 "Familjen Grotesk",sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.tm{font:700 32px/1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch}.tm.over{color:var(--coral)}
+.tb{flex:1;min-width:120px;height:10px;background:var(--bg);border-radius:10px;overflow:hidden}.tb i{display:block;height:100%;width:0;background:var(--ok)}.tb i.over{background:var(--coral)}
+.parts{margin:4px 0 0;display:grid;gap:4px}
+.parts dt{font-size:14px;font-weight:600;color:var(--coral)}.parts dd{margin:0 0 10px;max-width:66ch}
+.kw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px dashed var(--line);background:var(--bg);font-size:14px;color:var(--ink)}
+.chip[aria-pressed=true]{border-style:solid;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.rl{font-size:14px;color:var(--mut);margin-right:4px}
+.gap{border:1px dashed var(--coral);background:transparent;color:var(--coral);border-radius:6px;padding:0 6px;font-size:.92em}
+mark.num{background:color-mix(in srgb,var(--coral) 18%,transparent);color:inherit;padding:0 4px;border-radius:4px}
+.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+@media(max-width:700px){.pts{grid-template-columns:minmax(0,1fr)}}
+.pt h3{font-size:19px}.pt p{margin:6px 0 0}
+.tt{font-size:21px;margin:30px 0 10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--mut)}}
+.lab{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.in{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.gl{display:grid;margin-top:8px}
+.gr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.gr span{display:block;font-size:13px;color:var(--mut)}.gr p{margin:0}
+@media(max-width:600px){.gr{grid-template-columns:minmax(0,1fr)}}
+.side .box{border-top:1.5px solid var(--ink);padding-top:14px;margin-bottom:28px}
+.side h3{font-size:19px}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.words span{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--tint)}
+.side label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.warn{border-color:var(--coral);color:var(--coral)}
+</style>
+<div class="wrap ws">
+  <section aria-live="polite">
+    <div class="mh" id="mh"></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="panel"></div>
+  </section>
+  <aside class="side">
+    <div class="box">
+      <h3>Mots à placer</h3>
+      <div class="words"><span>décommissionnement</span><span>Datawarehouse Groupe mutualisé</span><span>entités</span><span>DO</span><span>usages</span><span>vagues</span><span>recette</span><span>non-régression</span><span>double run</span><span>go/no-go</span><span>atterrissage fin 2027</span><span>G2S</span><span>OCEAN</span><span>MOA</span><span>urbanistes</span></div>
+    </div>
+    <div class="box">
+      <h3>Tes chiffres</h3>
+      <p class="small">Ils remplissent les blancs des réponses modèles. Gardés dans ce navigateur.</p>
+      <form id="nums" autocomplete="off"></form>
+    </div>
+    <div class="box">
+      <h3>Ton niveau</h3>
+      <p class="small">Chaque module mélange tes cartes (50 %), ses questions de quiz réussies (30 %) et ses oraux jugés fluides (20 %).</p>
+      <div id="rst"></div>
+    </div>
+  </aside>
+</div>
+</main>
+
+<footer class="band" style="background:var(--tint)">
+<style>
+.foot h3{font-size:19px;margin-bottom:8px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;padding:0;margin:0 0 10px;font-size:14px}
+.srcs a{color:var(--ink)}
+</style>
+<div class="wrap foot">
+  <h3>Sources des faits Groupama</h3>
+  <ul class="srcs">
+    <li><a href="https://www.groupama.fr/informations-generales/">groupama.fr</a></li>
+    <li><a href="https://www.data.gouv.fr/organizations/groupama-loire-bretagne/information">data.gouv.fr</a></li>
+    <li><a href="https://www.globenewswire.com/news-release/2026/03/20/3259579/0/en/Groupama-Group-2025-Results.html">Résultats 2025</a></li>
+    <li><a href="https://www.groupama.com/?p=7097">Ambition 2030</a></li>
+    <li><a href="https://www.groupama.com/app/uploads/2026/04/Rapport_Annuel_2025_Groupe_Groupama.pdf">Rapport annuel 2025</a></li>
+    <li><a href="https://www.groupama.com/?p=27284">G2S sur groupama.com</a></li>
+    <li><a href="https://www.lemondeinformatique.fr/donnees-ia/2019-04-19-groupama-industrialise-sa-plateforme-big-data-pour-ses-metiers">Le Monde Informatique, 2019</a></li>
+    <li><a href="https://www.wizbii.com/company/groupama/job/ingenieur-data-h-f-106">Offre ingénieur Data G2S</a></li>
+    <li><a href="https://jobijoba.com/fr/annonce/54/f82add73f2e3ff529bbee129b1672a85">Offre Décisionnel CORAIL</a></li>
+    <li><a href="https://www.wavestone.com/en/news/wavestone-and-wivoo-join-force/">Wavestone et Wivoo</a></li>
+    <li><a href="https://claude.ai/artifact/ALXSKu8HEFuMEGAnqNm3Yy">Ta fiche méthode</a></li>
+  </ul>
+  <p class="small">Faits tirés de ta préparation, à partir de sources ouvertes : rien de public ne décrit Corail lui-même, à confirmer pendant l'échange.</p>
+</div>
+</footer>
+
+<script>
+{
+/* TES CHIFFRES : remplis-les ici, ils s'affichent dans les réponses modèles.
+   Ce que tu tapes dans la colonne « Tes chiffres » de la page reste prioritaire, dans ton navigateur. */
+const MES_CHIFFRES={
+  olivier_dash:"",   // dashboards migrés de Looker Studio vers Power BI, ex. "25 dashboards"
+  olivier_duree:"",  // durée de la migration BI, ex. "4 mois"
+  olivier_users:"",  // utilisateurs du reporting, ex. "40 utilisateurs"
+  olivier_check:"",  // comment tu as vérifié que Power BI donnait les mêmes chiffres
+  bolduc_src:"",     // sources ou fichiers éteints sur Bolduc
+  dispo:""           // date de démarrage et jours sur site
+};
+const MODS=[
+{id:"mig",short:"Migration",hue:"#ff6b57",name:"Migration et décommissionnement",why:"Le cœur de Corail : éteindre les Datawarehouses historiques des entités sans casser ce que les métiers utilisent.",
+fiche:[
+["Une migration d'usages","On ne migre pas des tables, on migre ce que les gens en font : rapports, extractions, indicateurs, flux vers d'autres applications. Tout part de la cartographie de ces usages."],
+["Trois options par usage","Migrer à l'identique, réécrire sur la cible, ou abandonner. Le tri se fait avec les DO, sur l'usage réel : qui ouvre ce rapport, à quelle fréquence, pour quelle décision."],
+["Mesurer l'usage réel","Journaux de consultation des rapports, fréquence d'exécution des extractions, date du dernier accès, utilisateurs actifs. Un rapport non ouvert depuis un an est candidat à l'abandon."],
+["Suivre les dépendances","Le lignage relie chaque source aux traitements et rapports qui en dépendent. Il révèle aussi les flux sortants invisibles, vers d'autres applications ou le réglementaire, qu'on casserait en coupant une source."],
+["Découper en vagues","Par entité, par domaine ou par criticité. La première vague sert de pilote : représentative, de risque maîtrisé, avec un DO impliqué. Chaque vague se termine par un retour d'expérience."],
+["Éteindre n'est pas supprimer","Couper les alimentations, garder l'ancien en lecture seule pendant l'hypercare, archiver ce qui doit être conservé, arrêter l'infrastructure et les licences, et prévenir les consommateurs en aval."]],
+tbl:{title:"La méthode en six étapes",h:["Étape","Ce que tu fais","Livrable"],r:[
+["1. Cadrer","Inventaire des sources, rapports et usages. Périmètre et critères de succès.","Cartographie des usages, périmètre validé"],
+["2. Rationaliser","Décider avec les DO ce qu'on migre, réécrit ou abandonne. Découper en vagues.","Roadmap par vagues, backlog"],
+["3. Concevoir la cible","Correspondance source vers cible, règles de gestion et KPI communs, règles de qualité.","Spécifications, dictionnaire de données"],
+["4. Construire et recetter","Suivi des développements, recette métier, non-régression ancien contre nouveau.","Cahier et PV de recette"],
+["5. Basculer","Go/no-go, double run si le risque le justifie, formation des utilisateurs.","Plan de bascule, supports de formation"],
+["6. Éteindre et stabiliser","Extinction une fois l'adoption constatée, retour d'expérience pour la vague suivante.","Sources éteintes, indicateurs d'adoption"]]},
+cards:[
+["Décommissionnement","Arrêt définitif d'un système une fois ses usages migrés : coupure des flux, archivage de ce qui doit être conservé, arrêt de l'infrastructure et des licences."],
+["Cartographie des usages","Inventaire de qui utilise quoi (rapports, extractions, flux), à quelle fréquence et pour quelle décision. Base du tri migrer, réécrire, abandonner."],
+["Vague de migration","Lot d'entités ou de domaines basculés ensemble, avec son planning, sa recette et son go/no-go. La première sert souvent de pilote."],
+["Lift and shift","Reprise à l'identique sur la nouvelle plateforme, sans refonte. Rapide, mais transporte la dette de l'existant."],
+["Lignage (data lineage)","Traçabilité d'une donnée de sa source jusqu'aux rapports qui l'utilisent. Dit ce qui casse quand on coupe une source."],
+["Rationalisation","Tri du patrimoine avant migration : supprimer doublons et rapports morts, fusionner les variantes, pour migrer moins et mieux."],
+["Extinction de l'existant","Dernière étape : on coupe l'ancien quand l'adoption de la cible est constatée et les écarts de recette clos, pas à la date du planning."],
+["Patrimoine décisionnel","Tout ce qu'il faut migrer : tables, univers, rapports, extractions, traitements d'alimentation, flux sortants."]],
+quiz:[
+["Première chose à faire avant de migrer le Datawarehouse d'une entité ?",["Recopier toutes les tables dans la cible","Cartographier les usages réels : rapports, extractions, flux et fréquence","Choisir l'outil de BI cible","Fixer la date d'extinction"],1,"Sans cartographie, on migre aussi les rapports morts et on oublie les flux sortants que personne ne voit."],
+["Un rapport n'a pas été ouvert depuis 14 mois. Que proposes-tu ?",["Le migrer à l'identique, par sécurité","Le réécrire en mieux","Proposer l'abandon au DO, le confirmer avec lui, archiver les données si besoin","Le supprimer sans prévenir"],2,"L'abandon réduit le périmètre sans risque, à condition d'être validé par le DO et tracé."],
+["Pourquoi l'extinction de l'ancien DW n'est-elle pas une simple suppression ?",["C'est techniquement impossible","Il faut couper les flux, archiver ce qui est soumis à conservation et prévenir les consommateurs en aval","Les licences sont perpétuelles","La cible lit l'ancien DW en continu"],1,"Éteindre, c'est une séquence : coupure, lecture seule, archivage, arrêt de l'infrastructure, communication."],
+["Quel critère compte le plus pour choisir la vague pilote ?",["L'entité la plus grosse","Une entité représentative, de risque maîtrisé, avec un DO impliqué","L'entité qui a le plus de rapports","Le tirage au sort"],1,"Le pilote sert à roder la méthode : il doit être représentatif sans mettre le programme en danger."],
+["Qu'est-ce que le lignage permet d'éviter au moment de couper une source ?",["Les doublons","Casser sans le savoir un rapport ou un flux aval qui en dépend","Les coûts de licence","La recette métier"],1,"Le lignage montre toutes les dépendances, y compris les flux vers d'autres applications."]],
+oral:[
+{q:"Comment décommissionneriez-vous le Datawarehouse d'une caisse régionale ?",p:[["Réponse","Je pars des usages : inventaire des rapports, extractions et flux, avec leur fréquence réelle. Avec les DO, on trie ce qu'on migre, réécrit ou abandonne. Puis vague par vague : recette métier, non-régression, go/no-go, et extinction une fois l'adoption constatée."],["Preuve","Chez Hermès, sur Bolduc, j'ai fait converger 16 métiers et maisons vers un référentiel unique et éteint les anciennes sources ({bolduc_src})."],["Lien Corail","Sur Corail, je reprendrais la cartographie des entités restantes pour sécuriser les prochaines vagues plutôt que refaire le cadrage."]],k:["usages","DO","vagues","go/no-go","extinction"]},
+{q:"Vous avez déjà décommissionné un Datawarehouse ?",p:[["Réponse","Pas à l'échelle d'un programme comme Corail."],["Preuve","J'ai mené trois migrations avec extinction de l'existant ou changement de socle, dont une migration BI de GCP vers AWS chez L'Olivier : {olivier_dash}, en {olivier_duree}."],["Lien Corail","La mécanique est la même : cartographier les usages, sécuriser la bascule, éteindre quand l'adoption est là."]],k:["changement de socle","usages","bascule","adoption"]},
+{q:"Par où commenceriez-vous en arrivant sur le programme ?",p:[["Réponse","Premier mois, comprendre : où en est chaque entité, ce qui a déjà basculé, le planning et la gouvernance, et rencontrer les DO et l'IT. Deuxième mois, outiller : un standard de recette et de non-régression commun, un tableau de bord d'avancement. Ensuite, piloter les vagues."],["Preuve","C'est l'enchaînement suivi sur Bolduc : recueil des besoins auprès du marketing, de l'IT et des agences, puis roadmap et backlog."],["Lien Corail","Si des vagues sont déjà passées, ma valeur ajoutée est de sécuriser les suivantes, pas de refaire le cadrage."]],k:["comprendre","outiller","standard de recette","vagues"]}]},
+
+{id:"rec",short:"Recette",hue:"#ff8f6b",name:"Recette, non-régression et bascule",why:"Ce qui rassure les DO : retrouver leurs chiffres le lendemain de la bascule, et pouvoir les comparer à ceux de la veille.",
+fiche:[
+["Recette et tests techniques","Les tests techniques vérifient que les traitements tournent. La recette vérifie, avec les métiers, que la cible répond au besoin. Elle suit un cahier de recette et se conclut par un PV signé."],
+["La non-régression","Mêmes chiffres qu'avant sur un périmètre de référence. On compare d'abord les volumes (lignes par table et par période), puis les agrégats (cotisations, contrats par mois), puis le détail ligne à ligne là où ça diverge."],
+["Des seuils fixés avant","Pour chaque indicateur de référence, un écart toléré validé par le DO, souvent zéro sur un comptage. Chaque écart s'explique : règle de gestion changée volontairement, ou anomalie à corriger."],
+["Le double run","Ancien et nouveau tournent en parallèle sur quelques cycles, par exemple des clôtures mensuelles. Sûr mais coûteux : à réserver aux usages critiques ou réglementaires."],
+["Le go/no-go","Une décision formelle, sur des critères écrits à l'avance : PV de recette signé, écarts bloquants clos, utilisateurs formés, support prêt, plan de retour arrière validé."],
+["Après la bascule","Hypercare : support renforcé quelques semaines. L'ancien reste en lecture seule pour comparer et revenir en arrière. Les scripts de rapprochement s'automatisent pour servir à chaque vague."]],
+cards:[
+["Recette","Validation formelle, par les métiers, que la cible répond au besoin. Se conclut par un PV de recette signé."],
+["Non-régression","Vérifier que ce qui marchait avant marche toujours : mêmes chiffres, mêmes rapports, sur un périmètre de référence."],
+["Double run","Faire tourner l'ancien et le nouveau en parallèle pendant quelques cycles pour comparer leurs résultats. Sûr, mais coûteux."],
+["Go/no-go","Décision formelle de basculer ou non, prise en comité sur des critères fixés à l'avance."],
+["Seuil de tolérance","Écart maximal accepté entre ancien et nouveau sur un indicateur, validé par le DO. Souvent zéro sur un comptage, un écart d'arrondi sur un montant."],
+["Rapprochement","Comparaison méthodique ancien contre nouveau : volumes, agrégats, puis lignes. Chaque écart est expliqué ou corrigé."],
+["Hypercare","Période de support renforcé juste après la bascule, pour traiter vite les anomalies et rassurer les utilisateurs."],
+["Plan de retour arrière","Procédure pour revenir à l'ancien système en cas d'incident majeur. Possible tant que l'ancien n'est pas éteint."],
+["VABF et VSR","Vérification d'aptitude au bon fonctionnement (la recette avant production), puis vérification de service régulier (fonctionnement stable en production sur une durée)."],
+["Écart bloquant","Anomalie qui interdit le go : un indicateur réglementaire faux, une donnée manquante sur un usage critique."]],
+quiz:[
+["Par où commencer pour comparer l'ancien et le nouveau DW ?",["Un rapprochement ligne à ligne de toutes les tables","Volumes et agrégats sur des indicateurs de référence, puis le détail là où ça diverge","Demander aux utilisateurs s'ils voient une différence","Comparer les temps de réponse"],1,"Du global au détail : volumes et agrégats repèrent vite les zones d'écart, le ligne à ligne sert à les expliquer."],
+["Quand le double run est-il justifié ?",["Toujours","Jamais, c'est trop cher","Pour les usages critiques ou réglementaires, où un écart non détecté coûterait cher","Uniquement pour les petites entités"],2,"Le double run coûte en run et en effort de comparaison : on le réserve là où une erreur coûterait plus."],
+["La recette montre 2 % d'écart sur le nombre de contrats. Bonne réaction ?",["Valider, c'est sous 5 %","Analyser : règle de gestion changée volontairement ou anomalie, puis faire décider le DO","Reporter la bascule d'un an","Corriger les chiffres de l'ancien"],1,"Un écart s'explique avant de se juger. Une règle corrigée volontairement est acceptable si le DO la valide."],
+["Lequel n'est pas un critère de go ?",["PV de recette signé","Écarts bloquants clos","Utilisateurs formés et support prêt","Tous les rapports reproduits à l'identique, même inutilisés"],3,"Reproduire des rapports inutiles, c'est justement ce que la rationalisation évite."],
+["Pourquoi garder l'ancien DW en lecture seule après la bascule ?",["Par habitude","Pour comparer et pouvoir revenir en arrière pendant l'hypercare","Pour doubler les coûts","Parce que la cible ne stocke pas l'historique"],1,"L'ancien en lecture seule est le filet de sécurité, jusqu'à l'extinction définitive."]],
+oral:[
+{q:"Comment garantissez-vous la non-régression ?",p:[["Réponse","Je compare l'ancien et le nouveau sur un jeu d'indicateurs de référence, avec des seuils d'écart validés par les DO. Si le risque le justifie, les deux tournent en parallèle avant le go/no-go."],["Preuve","Chez L'Olivier, la recette du tracking passait par des contrôles SQL sur BigQuery. Pour la bascule vers Power BI : {olivier_check}."],["Lien Corail","Sur Corail, je proposerais un standard de non-régression commun, réutilisé à chaque vague."]],k:["indicateurs de référence","seuils","double run","go/no-go"]},
+{q:"Un DO ne valide pas sa recette et bloque l'extinction. Que faites-vous ?",p:[["Réponse","Je fixe avec lui, dès le départ, un créneau de recette et des critères de validation clairs."],["S'il bloque","Je ramène le sujet à l'usage concret et au coût du maintien de l'existant."],["En dernier recours","J'escalade en comité, avec des options plutôt qu'un constat."]],k:["créneau","critères","coût de l'existant","comité"]},
+{q:"Qu'est-ce qu'un bon go/no-go pour vous ?",p:[["Réponse","Une décision prise sur des critères fixés avant, pas un ressenti : PV de recette signé, écarts bloquants clos, utilisateurs formés, retour arrière et support prêts."],["Preuve","Chez L'Olivier, la bascule vers Power BI s'est faite une fois les contrôles concordants."],["Lien Corail","Sur Corail, je proposerais une grille de go/no-go commune, pour que chaque vague se décide de la même façon."]],k:["critères écrits","écarts bloquants","retour arrière","grille commune"]}]},
+
+{id:"pil",short:"Pilotage",hue:"#f2607d",name:"Pilotage de programme et arbitrages",why:"Une échéance fin 2027 et plusieurs entités : le rôle est de faire trancher Métiers et IT, pas de constater.",
+fiche:[
+["Des instances qui décident","Le comité de pilotage arbitre : priorités, budget, go/no-go majeurs. Le comité projet suit l'opérationnel. Chaque instance a ses décisions attendues, et chaque décision est tracée."],
+["Suivre par entité","Usages migrés et restants, écarts de recette ouverts dont bloquants, risques, date d'extinction prévue contre date initiale. Un tableau partagé, une seule source de vérité."],
+["Le registre RAID","Risques, actions, problèmes et décisions. Un risque peut survenir : on l'évalue en probabilité et impact, on prépare une parade. Un problème est déjà là : on le traite."],
+["Arbitrer avec des options","Pour chaque sujet bloquant : deux ou trois options chiffrées en coût, délai, risque sur les usages et réversibilité, une recommandation, puis la décision de l'instance compétente."],
+["Quand le planning glisse","Alerter tôt. Replanifier selon la valeur et le risque, réduire le périmètre en abandonnant les usages morts, paralléliser des vagues si les équipes le permettent."],
+["Le chemin critique","La chaîne de tâches dépendantes qui fixe la date de fin. Un retard dessus décale tout l'atterrissage : c'est là que se concentre l'attention."]],
+cards:[
+["COPIL","Comité de pilotage : instance de décision (arbitrages, budget, priorités, go/no-go majeurs). On y vient avec des options, pas avec un état des lieux."],
+["RAID","Registre des risques, actions, problèmes (issues) et décisions. L'outil de base du pilote."],
+["Risque ou problème","Un risque peut survenir : on le mesure en probabilité et impact et on prépare une parade. Un problème est déjà là : on le traite."],
+["RACI","Pour chaque tâche : qui réalise, qui est responsable final (un seul), qui est consulté, qui est informé."],
+["Chemin critique","Suite de tâches dépendantes qui fixe la date de fin : un retard dessus décale tout le programme."],
+["Arbitrage","Choix entre options explicites, chiffrées en coût, délai et risque, décidé par l'instance compétente et tracé."],
+["Météo projet","Indicateur vert, orange ou rouge par entité ou par lot. Utile seulement si chaque couleur a une définition écrite."],
+["Atterrissage","Projection de la date et du périmètre réels de fin, comparée à l'objectif : ici, fin 2027."]],
+quiz:[
+["Tu dois annoncer un retard en COPIL. Quelle approche ?",["Annoncer le retard et attendre les instructions","Venir avec deux ou trois options chiffrées et une recommandation","Ne rien dire avant d'être sûr","Pointer la responsabilité de l'IT"],1,"Un comité décide mieux sur des options chiffrées que sur un constat. Tu recommandes, il tranche."],
+["Dans un RACI, combien de responsables finaux (A) par tâche ?",["Autant que nécessaire","Un seul","Deux, Métier et IT","Aucun"],1,"Un seul A par tâche : sinon personne ne l'est vraiment."],
+["Le programme glisse de trois mois. Premier levier ?",["Ajouter des consultants","Réduire le périmètre en abandonnant les usages qui ne servent plus","Supprimer la recette","Repousser l'échéance sans le dire"],1,"Abandonner les usages morts réduit le périmètre sans risque. Ajouter des gens tard ralentit souvent avant d'accélérer."],
+["Quelle colonne est indispensable dans un suivi par entité ?",["Le nombre de réunions tenues","Les écarts de recette ouverts, dont bloquants","Le nombre de mails envoyés","Une météo sans définition"],1,"Les écarts ouverts disent si une entité peut basculer."],
+["Un risque se distingue d'un problème parce que...",["Il est plus grave","Il n'est pas encore survenu","Il concerne l'IT","Il est hors périmètre"],1,"Le risque est potentiel : on le mesure et on prépare une parade. Le problème est déjà là."]],
+oral:[
+{q:"Comment suivez-vous l'avancement d'un programme comme Corail ?",p:[["Réponse","Par entité : usages migrés et restants, écarts de recette ouverts, risques, date d'extinction prévue. Un tableau de bord partagé et un comité régulier, où l'on prend des décisions plutôt que de constater."],["Preuve","Chez L'Olivier, je pilotais la roadmap et le backlog du pôle en agile, avec des cadres KPI et des dashboards pour la direction."],["Lien Corail","Le même tableau pour toutes les entités permet de comparer les vagues et de voir tôt celles qui dérapent."]],k:["par entité","écarts de recette","comité","décisions"]},
+{q:"Le planning de fin 2027 dérape. Que faites-vous ?",p:[["Réponse","Je replanifie les vagues selon la valeur et le risque, et je réduis le périmètre en abandonnant les usages qui ne servent plus."],["Méthode","J'alerte tôt le comité, avec des options chiffrées plutôt qu'un constat."],["Principe","Un retard annoncé tard est toujours plus cher."]],k:["valeur et risque","périmètre","alerter tôt","options chiffrées"]},
+{q:"Comment challengez-vous un choix technique sans être architecte ?",p:[["Réponse","Par ses effets : coût, délai, risque sur les usages, possibilité de revenir en arrière."],["Méthode","Je demande les options et les critères de choix, puis je fais trancher par l'architecte ou le comité."],["Posture","Mon rôle est de rendre la décision explicite, pas de la prendre seul."]],k:["effets","options","critères","faire trancher"]}]},
+
+{id:"act",short:"Adoption",hue:"#ffa985",name:"Parties prenantes et adoption",why:"Des entités autonomes, des Métiers et une IT : sans adhésion des DO, pas d'extinction.",
+fiche:[
+["Qui fait quoi","Les DO et les métiers expriment le besoin et valident la recette. La MOA porte et formalise le besoin. La MOE réalise, ici largement G2S. Les urbanistes gardent la cohérence du SI, les architectes conçoivent les solutions."],
+["Les objections classiques","« Je veux tout à l'identique », « mes chiffres ne sont pas les mêmes », « je n'ai pas le temps de recetter », « on perd notre autonomie ». Chacune se traite avec des faits."],
+["Partir des usages","Montrer qui ouvre quoi et à quelle fréquence, proposer l'équivalent dans la cible, chiffrer le coût du maintien de l'existant. En cas de blocage, l'arbitrage va en comité, avec des options."],
+["Construire plutôt qu'imposer","Une convention commune s'écrit avec ceux qui devront l'appliquer : ateliers, arbitrages explicites, règles d'usage écrites. C'est ce qui a fait adopter Bolduc par 16 maisons."],
+["Accompagner","Un relais formé en avance dans chaque entité, des supports et des sessions de formation, un dictionnaire des indicateurs partagé, un canal pour remonter les irritants."],
+["Mesurer l'adoption","Utilisateurs actifs sur la cible, consultations, tickets, et baisse de l'usage de l'ancien. C'est la condition de l'extinction, pas la date du planning."]],
+cards:[
+["MOA","Maîtrise d'ouvrage : porte le besoin côté métier, le formalise et valide ce qui est livré."],
+["MOE","Maîtrise d'œuvre : conçoit et réalise la solution côté IT. Sur Corail, G2S tient largement ce rôle."],
+["Urbaniste SI","Garant de la cohérence d'ensemble du système d'information : quelles briques, quels flux, quelle trajectoire."],
+["DO","Les responsables métier des données : ils décident de ce qu'on migre et valident la recette. Fais préciser le sens exact sur Corail (Data Owner ou donneur d'ordre)."],
+["Reprise à l'identique","Demande de refaire un rapport tel quel dans la cible. À challenger par l'usage réel et le coût, sans la refuser par principe."],
+["Relais (key user)","Utilisateur clé d'une entité, formé en avance, qui accompagne ses collègues et remonte les irritants."],
+["Indicateur d'adoption","Mesure de l'usage réel de la cible : utilisateurs actifs, consultations, baisse de l'usage de l'ancien. Condition de l'extinction."],
+["Conduite du changement","Communication, formation et accompagnement qui font passer les utilisateurs de l'ancien outil au nouveau."]],
+quiz:[
+["Un DO exige la reprise à l'identique de 40 rapports. Première réponse ?",["Accepter pour garder la relation","Refuser, le programme n'a pas le temps","Regarder avec lui l'usage réel de chaque rapport et proposer l'équivalent cible","Escalader tout de suite au COPIL"],2,"L'usage réel tranche : on reprend ce qui sert, on propose un équivalent, et on ne monte en comité qu'en cas de blocage."],
+["Qui valide qu'un rapport migré répond au besoin ?",["L'architecte","Le métier, le DO, via la recette","L'urbaniste","Le consultant"],1,"La recette est une validation métier : c'est le DO qui dit si la cible répond au besoin."],
+["Quel signal montre qu'une entité est prête pour l'extinction ?",["La date du planning est arrivée","Les utilisateurs actifs sont sur la cible et l'ancien n'est presque plus consulté","Le COPIL a eu lieu","La cible est installée"],1,"L'extinction suit l'adoption constatée, pas le calendrier."],
+["Rôle de l'urbaniste ?",["Développer les flux","Garder la cohérence globale du SI et de sa trajectoire","Valider la recette métier","Gérer les licences"],1,"L'urbaniste raisonne à l'échelle du SI : briques, flux, trajectoire."]],
+oral:[
+{q:"Votre plus grosse difficulté sur une migration ?",p:[["Réponse","Chez Hermès : faire accepter une convention commune à 16 maisons qui avaient chacune la leur."],["Preuve","J'ai recueilli les besoins, porté les arbitrages et rédigé des règles d'usage communes. Résultat : adoption par tous les Data Managers."],["Lien Corail","C'est le même enjeu entre les entités de Corail : le plus dur n'est pas technique."]],k:["convention commune","arbitrages","règles d'usage","adoption"]},
+{q:"Un DO veut tout reprendre à l'identique.",p:[["Réponse","Je pars des usages réels : qui ouvre ce rapport, et à quelle fréquence."],["Méthode","Je propose l'équivalent dans la cible et, en cas de blocage, je porte l'arbitrage en comité."],["Preuve","Chez Hermès, j'ai arbitré entre les conventions de 16 maisons."]],k:["usages réels","équivalent cible","comité"]},
+{q:"Comment faites-vous adopter un socle commun par des entités autonomes ?",p:[["Réponse","Je fais construire la convention commune avec elles plutôt que de la leur imposer : ateliers, arbitrages explicites, règles d'usage écrites."],["Preuve","Chez Hermès, 16 maisons avaient chacune leurs codes matières et couleurs ; on a arbitré ensemble et le référentiel a été adopté par tous les Data Managers."],["Lien Corail","Sur Corail, je m'appuierais sur un relais par entité et des indicateurs d'adoption suivis en comité."]],k:["construire avec","relais","indicateurs d'adoption"]}]},
+
+{id:"dw",short:"Entrepôts",hue:"#e9566b",name:"Datawarehouse et modélisation",why:"Parler juste avec les équipes Data de G2S, et comprendre ce qui rend un Datawarehouse Groupe comparable entre entités.",
+fiche:[
+["Datalake, Datawarehouse, datamart","Le datalake stocke du brut de tous formats, structuré à la lecture. Le Datawarehouse stocke des données intégrées, historisées et modélisées pour l'analyse. Le datamart en est une déclinaison par domaine ou par métier."],
+["Deux écoles","Inmon : un entrepôt d'entreprise normalisé, d'où l'on tire des datamarts. Kimball : des datamarts en étoile reliés par des dimensions conformes. Beaucoup d'entrepôts réels mélangent les deux."],
+["Le modèle en étoile","Une table de faits porte les mesures (montant de cotisation, nombre de sinistres) au grain choisi, reliée à des dimensions : date, contrat, client, produit, entité, canal. Le flocon normalise les dimensions."],
+["L'historique","Une dimension à évolution lente de type 1 écrase l'ancienne valeur. En type 2, chaque changement crée une ligne avec ses dates de validité : on retrouve la situation à n'importe quelle date passée."],
+["Des définitions communes","Un DW Groupe n'a de valeur que si un indicateur se calcule de la même façon partout : dimensions conformes, règles de gestion et dictionnaire des indicateurs partagés."],
+["La qualité des données","Complétude, unicité, validité, cohérence entre sources, fraîcheur, exactitude. On les mesure avec des règles automatiques et on suit leurs indicateurs dans le temps."]],
+cards:[
+["Datawarehouse","Base centrale, intégrée et historisée, conçue pour l'analyse et le reporting plutôt que pour les opérations."],
+["Datalake","Stockage de données brutes de tous formats, structurées à la lecture. Plus souple, moins gouverné par défaut."],
+["Datamart","Sous-ensemble du Datawarehouse dédié à un domaine ou un métier : sinistres, commercial, finance."],
+["Table de faits","Contient les mesures (montants, nombres) au grain choisi, reliées aux dimensions par des clés."],
+["Dimension","Axe d'analyse : date, contrat, client, produit, entité, canal."],
+["Granularité (grain)","Ce que représente une ligne de faits : un sinistre, un contrat par mois. Se décide avant tout le reste."],
+["SCD type 2","Dimension historisée : chaque changement crée une ligne avec dates de validité. On retrouve la situation à une date passée."],
+["Dimension conforme","Dimension partagée, avec la même définition, par plusieurs domaines ou entités. C'est ce qui rend un DW Groupe comparable."],
+["ETL et ELT","Extraire, transformer, charger. En ETL on transforme avant de charger ; en ELT on charge puis on transforme dans la cible."],
+["Dimensions de la qualité","Complétude, unicité, validité, cohérence, fraîcheur, exactitude."]],
+quiz:[
+["Dans un modèle en étoile, le montant de cotisation encaissé est...",["Une dimension","Une mesure dans une table de faits","Une clé primaire","Un datamart"],1,"Montants et nombres sont des mesures, rangées dans une table de faits ; les axes d'analyse sont des dimensions."],
+["Un assuré change d'adresse. On veut analyser les sinistres selon l'adresse au jour du sinistre. Quel traitement ?",["SCD type 1","SCD type 2","Supprimer l'ancienne ligne","Aucun"],1,"Le type 2 garde chaque version avec ses dates de validité : chaque sinistre se rattache à l'adresse en vigueur à sa date."],
+["Pourquoi les dimensions conformes comptent-elles pour un DW Groupe ?",["Elles accélèrent les requêtes","Elles garantissent les mêmes définitions entre entités, donc des indicateurs comparables","Elles remplacent la recette","Elles suppriment les datamarts"],1,"Sans définitions communes, un même indicateur se calcule différemment d'une entité à l'autre."],
+["Différence entre datalake et Datawarehouse ?",["Aucune","Le datalake stocke du brut structuré à la lecture ; le DW des données modélisées et intégrées pour l'analyse","Le DW est toujours dans le cloud","Le datalake ne contient que des fichiers Excel"],1,"Le datalake garde tout, brut ; le DW intègre et modélise en amont."],
+["Quelle décision prendre en premier en modélisant une table de faits ?",["Les couleurs du dashboard","La granularité","Le nom des colonnes","L'outil d'ETL"],1,"Le grain dit ce que représente une ligne : mesures, dimensions et volumes en dépendent."]],
+oral:[
+{q:"Quelle est votre expérience des entrepôts de données ?",p:[["Réponse","BigQuery sur GCP comme entrepôt de données marketing chez L'Olivier, puis une base AWS derrière Power BI."],["Preuve","SQL au quotidien pour les contrôles et les analyses."],["Lien Corail","Sur Corail, j'apporte le pilotage et la recette, en m'appuyant sur les experts de l'architecture."]],k:["BigQuery","AWS","SQL","recette"]},
+{q:"Comment rendre comparables les indicateurs de plusieurs entités ?",p:[["Réponse","Avec des définitions communes écrites et validées : un dictionnaire des indicateurs et des dimensions partagées, comme l'entité, le produit ou la période."],["Preuve","Chez Hermès, c'était exactement l'enjeu : des codes matières et couleurs communs à 16 maisons."],["Lien Corail","C'est ce qui fait la valeur du Datawarehouse Groupe : un même indicateur, calculé de la même façon pour toutes les entités."]],k:["dictionnaire","dimensions partagées","Datawarehouse Groupe"]}]},
+
+{id:"g2s",short:"Socle G2S",hue:"#ff7a5c",name:"Socle G2S : Hadoop, Spark, Kafka",why:"La pile la plus citée chez G2S, et pas la tienne : la comprendre assez pour challenger ses effets.",
+fiche:[
+["Hadoop","Écosystème open source pour stocker et traiter de gros volumes sur un cluster de machines. HDFS stocke les fichiers en blocs répliqués, YARN répartit les ressources, MapReduce est le moteur historique. Hive ajoute une couche SQL."],
+["Spark","Moteur de traitement distribué qui garde les données en mémoire entre les étapes, bien plus rapide que MapReduce. Il se programme en Scala, langage dans lequel il est écrit, en Python, en SQL ou en Java."],
+["Kafka et l'événementiel","Des producteurs publient des messages dans des topics ; des consommateurs les lisent à leur rythme, pendant la durée de rétention. Une source alimente plusieurs cibles sans les connaître."],
+["La capture du changement","Le CDC capte les insertions, modifications et suppressions d'une base source, souvent dans son journal de transactions, et les propage, par exemple dans Kafka. On évite de recharger des tables entières chaque nuit."],
+["Batch et flux","Le batch traite par lots à heure fixe, la nuit ou en fin de mois. Le flux traite au fil des événements. Le décisionnel reste souvent en batch ; le flux se justifie quand un usage a besoin de fraîcheur."],
+["Tes questions de pilote","Quelle volumétrie, quelle fenêtre de traitement ? Comment rejoue-t-on un traitement en erreur ? Où vit l'historique ? Quelle cible pour les usages BI ? Combien coûte le run ? Tu challenges les effets, pas le code."]],
+cards:[
+["Hadoop","Écosystème open source pour stocker et traiter de très gros volumes sur un cluster de machines ordinaires."],
+["HDFS","Système de fichiers distribué de Hadoop : fichiers découpés en blocs, répliqués sur plusieurs nœuds."],
+["YARN","Gestionnaire de ressources de Hadoop : répartit processeur et mémoire entre les traitements du cluster."],
+["Hive","Couche SQL sur Hadoop : interroger des fichiers du datalake comme des tables."],
+["Spark","Moteur de traitement distribué en mémoire, bien plus rapide que MapReduce. Se programme en Scala, Python, SQL ou Java."],
+["Scala","Langage de la JVM, à la fois objet et fonctionnel. Spark est écrit en Scala, d'où sa place dans les offres G2S."],
+["Kafka","Plateforme de flux d'événements : des producteurs publient dans des topics, des consommateurs les lisent à leur rythme. Découple les systèmes."],
+["Topic","Flux nommé de messages Kafka, découpé en partitions et conservé un temps défini ; plusieurs consommateurs peuvent le relire."],
+["CDC (capture du changement)","Captation des insertions, modifications et suppressions d'une base source, souvent dans son journal de transactions, pour les propager sans tout recharger."],
+["Batch ou flux","Batch : traitement par lots à heure fixe. Flux : traitement en continu, au fil des événements."]],
+quiz:[
+["Pourquoi Scala apparaît-il dans les offres G2S ?",["Pour faire des dashboards","Spark est écrit en Scala et s'y programme nativement","C'est le langage exclusif de Kafka","Pour remplacer SQL"],1,"Spark est écrit en Scala : les ingénieurs Data qui développent des traitements Spark l'utilisent."],
+["Le CDC sert à...",["Chiffrer les données","Propager les changements d'une base source sans recharger toute la table","Créer des dashboards","Archiver l'ancien DW"],1,"Le CDC lit les changements, souvent dans le journal de transactions, et ne transmet que ceux-là."],
+["Dans Kafka, un consommateur lent...",["Bloque le producteur","Lit les messages à son rythme : ils restent conservés pendant la rétention","Perd les messages","Fait tomber le cluster"],1,"Kafka conserve les messages : chaque consommateur avance à son rythme, sans gêner les autres."],
+["Spark est plus rapide que MapReduce surtout parce que...",["Il est écrit en Python","Il garde les résultats intermédiaires en mémoire au lieu de les réécrire sur disque","Il n'est pas distribué","Il n'utilise pas de cluster"],1,"MapReduce écrit sur disque entre chaque étape ; Spark garde en mémoire."],
+["On te demande si tu codes en Scala. Meilleure réponse ?",["« Oui, un peu », pour ne pas fermer la porte","« Non. Je connais les principes, je lis les spécifications, et mon rôle est de piloter et de challenger les effets »","« Ce n'est pas important »","« Je l'apprendrai ce week-end »"],1,"La franchise rassure plus qu'un « un peu ». Ton rôle est le pilotage, pas le développement."]],
+oral:[
+{q:"Vous connaissez Hadoop, Spark, Scala ?",p:[["Réponse franche","Je n'ai pas développé sur cette pile."],["Ce que je sais","Je connais les principes, datalake et traitements distribués, et je lis des spécifications techniques."],["Mon rôle","Sur Corail, mon rôle est de piloter les migrations et de challenger leurs effets, pas d'écrire du Scala."]],k:["franchise","principes","spécifications","challenger les effets"]},
+{q:"Une équipe propose de passer un flux en temps réel via Kafka. Comment l'évaluez-vous ?",p:[["Réponse","Par le besoin d'abord : quel usage a vraiment besoin de données à la minute plutôt qu'au lendemain ? Puis par les effets : coût de run, complexité, risque, capacité à rejouer les données."],["Preuve","Chez L'Olivier, le passage en server-side s'est jugé de la même façon : qualité des données collectées contre effort de mise en œuvre."],["Lien Corail","Je ferais expliciter ces critères et trancher par l'architecte ou le comité."]],k:["besoin","coût de run","rejouer","faire trancher"]}]},
+
+{id:"assu",short:"Assurance",hue:"#f7889f",name:"Données d'assurance",why:"Les indicateurs que les DO vérifieront en recette, et les contraintes réglementaires qui pèsent sur l'extinction.",
+fiche:[
+["Les objets métier","Le contrat (la police), le sociétaire ou l'assuré, les garanties, la cotisation, le sinistre, son règlement et sa provision. Ce sont les faits et dimensions que tu retrouveras dans les entrepôts."],
+["Émis et acquis","Une cotisation est émise quand elle est facturée, et acquise au fil de la couverture : une cotisation annuelle émise début octobre n'est acquise qu'à un quart au 31 décembre."],
+["La sinistralité","Charge de sinistres = règlements + variation des provisions. Le S/P la rapporte aux cotisations acquises. Le ratio combiné ajoute les frais : sous 100 %, le résultat technique est positif."],
+["Les métiers","IARD (incendie, accidents et risques divers : auto, habitation, agricole, entreprises) et assurance de personnes (santé, prévoyance, vie et épargne). Indicateurs et règles de gestion diffèrent."],
+["Le réglementaire","Solvabilité II fixe les exigences de capital, la gouvernance des risques et le reporting. IFRS 17 encadre la comptabilité des contrats d'assurance depuis 2023. Le RGPD impose finalités et durées de conservation."],
+["Ce que ça change pour Corail","Les indicateurs financiers et réglementaires sont des usages critiques : seuils stricts, double run possible, lignage documenté. À l'extinction, on archive ce qui doit être conservé et on purge le reste."]],
+cards:[
+["Cotisation (prime)","Somme payée par l'assuré. Chez un mutualiste comme Groupama, on parle plutôt de cotisation."],
+["Émis et acquis","Émis : facturé sur la période. Acquis : part qui correspond à la couverture de la période, au prorata du temps."],
+["S/P","Sinistres sur primes : charge de sinistres rapportée aux cotisations acquises. Mesure la sinistralité."],
+["Ratio combiné","(Charge de sinistres + frais) / cotisations acquises. Sous 100 %, l'activité d'assurance dégage un résultat technique positif."],
+["Charge de sinistres","Règlements de la période plus variation des provisions pour sinistres à payer."],
+["Provision pour sinistres","Montant mis de côté pour les sinistres survenus mais pas encore réglés."],
+["IARD","Incendie, accidents et risques divers : l'assurance des biens et des responsabilités (auto, habitation, agricole...)."],
+["Solvabilité II","Régime prudentiel européen en trois piliers : exigences de capital, gouvernance et gestion des risques, reporting. Groupama affiche 222 % de ratio en 2025."],
+["IFRS 17","Norme comptable internationale des contrats d'assurance, appliquée depuis 2023."],
+["Durée de conservation","Délai pendant lequel une donnée doit, ou peut, être gardée. À traiter avant d'éteindre un entrepôt : archiver ou purger."]],
+quiz:[
+["Un ratio combiné de 97 % signifie...",["Une perte technique","Un résultat technique positif : sinistres et frais pèsent moins que les cotisations acquises","97 % de clients satisfaits","Un ratio de solvabilité"],1,"Sinistres et frais représentent 97 % des cotisations acquises : il reste 3 % de marge technique, avant produits financiers."],
+["Pourquoi cotisations émises et acquises diffèrent-elles ?",["Une erreur comptable","L'acquis suit la période couverte : une cotisation annuelle émise en octobre n'est acquise qu'en partie au 31 décembre","Les acquises incluent les sinistres","Elles sont identiques"],1,"L'acquis se calcule au prorata du temps de couverture écoulé."],
+["En recette, quels indicateurs traiter comme critiques ?",["Le nombre de rapports","Ceux du pilotage financier et du réglementaire : cotisations, sinistres, provisions","Les couleurs des graphiques","Le nombre de connexions"],1,"Ces indicateurs ne tolèrent pas d'écart : seuils stricts, double run si besoin."],
+["À l'extinction d'un DW d'entité, que vérifier côté réglementaire ?",["Rien","Les durées de conservation : archiver ce qui doit l'être, purger ce qui doit l'être","Le ratio combiné","La météo projet"],1,"Certaines données doivent être conservées, d'autres purgées : l'extinction traite les deux."]],
+oral:[
+{q:"Que connaissez-vous du métier de l'assurance ?",p:[["Réponse","Je l'ai vu de l'intérieur chez L'Olivier Assurance, côté acquisition et pilotage : funnel de souscription, performance des campagnes, reporting de direction, dans un cadre RGPD exigeant."],["Les indicateurs","Je sais ce qui compte pour une direction : cotisations émises et acquises, sinistralité, ratio combiné, et le poids du réglementaire."],["Lien Corail","Sur Corail, ça m'aide à repérer les indicateurs critiques, ceux qui méritent des seuils stricts en recette."]],k:["L'Olivier","sinistralité","ratio combiné","indicateurs critiques"]}]},
+
+{id:"grp",short:"Groupama",hue:"#ffb07a",name:"Groupama, G2S et Corail",why:"Montrer que tu as préparé : un détail sur G2S ou le Datawarehouse Groupe vaut mieux qu'un long discours.",
+fiche:[
+["Le groupe","Groupe mutualiste : 2 300 caisses locales, 24 000 élus, 9 caisses régionales et la marque Gan. Groupama Assurances Mutuelles est présidée par Laurent Poupart et dirigée par Thierry Martel."],
+["La stratégie","Plan Ambition 2030 : devenir le leader mutualiste de l'accompagnement client, sur trois axes, développement, fondamentaux métier, opérations. En 2025, ratio de solvabilité de 222 % et transformation accélérée, notamment avec l'IA."],
+["G2S","Le GIE informatique du groupe gère le SI de toutes les entités, Gan compris : une quarantaine de sociétés, 506 millions d'euros de budget, siège à Puteaux, La Défense."],
+["La plateforme data","Depuis 2015 : un datalake Hadoop et, en aval, un Datawarehouse Groupe qui produit des indicateurs communs. Les offres G2S citent Datalake, DW Groupe, Fraude et Scope, avec CDC, événementiel, Hadoop, Scala, Spark, Kafka et ETL."],
+["Corail et OCEAN","Chez G2S, l'équipe « Décisionnel CORAIL & Transverse », une dizaine de personnes, construit OCEAN, l'écosystème décisionnel commun, et le met à disposition des entités. Atterrissage du programme : fin 2027."],
+["À confirmer pendant l'échange","Rien de public ne décrit Corail lui-même. À faire préciser : l'avancement par entité, si OCEAN et le DW Groupe sont la cible, les technologies sources et cible, le périmètre du rôle."]],
+cards:[
+["G2S","GIE informatique de Groupama : gère le SI d'une quarantaine de sociétés, Gan compris. Budget de 506 M€, siège à Puteaux."],
+["OCEAN","Écosystème décisionnel commun du groupe, construit par l'équipe « Décisionnel CORAIL & Transverse » de G2S. Cible de Corail ? À confirmer."],
+["Datawarehouse Groupe","En aval du datalake Hadoop de la plateforme data (depuis 2015), il produit des indicateurs communs aux entités."],
+["Ambition 2030","Plan stratégique : leader mutualiste de l'accompagnement client. Trois axes : développement, fondamentaux métier, opérations."],
+["Ratio de solvabilité 2025","222 %."],
+["Dirigeants","Laurent Poupart, président, et Thierry Martel, directeur général de Groupama Assurances Mutuelles."],
+["Organisation mutualiste","2 300 caisses locales, 24 000 élus, 9 caisses régionales, et la marque Gan."],
+["Wivoo et Wavestone","Wivoo fait partie de Wavestone depuis juin 2025. L'entretien se fait avec l'équipe Wavestone qui intervient sur Corail."],
+["Échéance Corail","Atterrissage fin 2027."]],
+quiz:[
+["Qui porte le SI des entités Groupama ?",["Gan","G2S, le GIE informatique du groupe","Wavestone","Chaque caisse, seule"],1,"G2S gère le SI de toutes les entités, Gan compris : une quarantaine de sociétés."],
+["Que construit l'équipe « Décisionnel CORAIL & Transverse » ?",["Un CRM","OCEAN, l'écosystème décisionnel commun","Le datalake de 2015","Une application mobile"],1,"Elle construit OCEAN et le met à disposition des entités. Reste à confirmer s'il est la cible des migrations."],
+["Combien de caisses régionales ?",["4","9","24","2 300"],1,"9 caisses régionales, 2 300 caisses locales et 24 000 élus."],
+["Les trois axes d'Ambition 2030 ?",["Cloud, IA, data","Développement, fondamentaux métier, opérations","Croissance, rentabilité, RSE","Vie, IARD, santé"],1,"Le plan vise le leadership mutualiste de l'accompagnement client, sur ces trois axes."],
+["Quand le programme doit-il atterrir ?",["Fin 2026","Fin 2027","En 2030","Pas de date"],1,"Fin 2027 : d'où l'enjeu de sécuriser les vagues restantes."]],
+oral:[
+{q:"Que savez-vous de Groupama et de Corail ?",p:[["Le groupe","Un groupe mutualiste, 9 caisses régionales et la marque Gan, avec un SI porté par G2S, le GIE informatique."],["La data","Depuis 2015, un datalake Hadoop et, en aval, un Datawarehouse Groupe qui produit des indicateurs communs. Chez G2S, l'équipe Décisionnel CORAIL construit OCEAN, l'écosystème décisionnel commun."],["Ce que je veux comprendre","Où en est le programme, et si OCEAN est bien la cible des migrations."]],k:["G2S","Datawarehouse Groupe","OCEAN","entités"]}]},
+
+{id:"pitch",short:"Entretien",hue:"#ff5d6c",name:"Pitch et posture d'entretien",why:"30 minutes avec l'équipe Wavestone : 90 secondes de présentation, une minute par réponse, et tes questions à la fin.",
+fiche:[
+["Le format","Très probablement l'équipe Wavestone qui intervient sur Corail, avant tout passage devant Groupama. Wivoo fait partie de Wavestone depuis juin 2025. Leur question : peut-on te mettre devant Groupama et dans l'équipe ?"],
+["Trois messages","Corail est une migration d'usages, pas seulement de données. Tu as déjà fait converger des entités vers un socle commun et migré du reporting d'un socle à un autre. Tu sais tenir Métiers et IT face à une échéance."],
+["Trois preuves","Hermès (Bolduc) : 16 métiers et maisons, plus de 50 000 références en 6 mois, adopté par tous les Data Managers. L'Olivier : tracking server-side puis reporting vers Power BI sur AWS, équipe de 3. Edenred : mesure migrée vers la nouvelle app, continuité des KPI, 2 MVP."],
+["La posture","Parle comme un membre de l'équipe : « on », « le programme », « les entités ». Place un détail sur G2S ou le DW Groupe. Assume : pilote avec une base technique, pas architecte. Termine chaque réponse par Corail."]],
+tbl:{title:"Le déroulé probable",h:["Minutes","Ce qui se passe","Ce que tu fais"],r:[
+["0 à 3","Alice ouvre et te présente","Tu remercies, tu attends qu'on te donne la parole"],
+["3 à 5","Ta présentation","90 secondes, pas plus"],
+["5 à 22","Leurs questions","Réponse, preuve, lien avec Corail : une minute par réponse"],
+["22 à 28","Tes questions","Trois ou quatre, du programme vers la suite"],
+["28 à 30","Suite","Tu demandes la prochaine étape et tu remercies"]]},
+cards:[
+["Message 1","Corail est une migration d'usages, pas seulement de données : on part de ce que les entités utilisent vraiment."],
+["Message 2","Tu as déjà fait converger des entités vers un socle commun et migré du reporting d'un socle à un autre."],
+["Message 3","Tu sais tenir Métiers et IT face à une échéance : recette, non-régression, go/no-go, extinction de l'existant."],
+["Preuve Hermès","Bolduc : 16 métiers et maisons vers un référentiel unique, plus de 50 000 références en 6 mois, anciennes sources éteintes, adopté par tous les Data Managers."],
+["Preuve L'Olivier","Tracking passé en server-side, puis reporting migré de Looker Studio sur BigQuery vers Power BI sur AWS, avec une équipe de 3 ({olivier_dash})."],
+["Preuve Edenred","Mesure migrée de l'ancienne app vers la nouvelle en cadre SAFe : continuité des KPI, un MVP bénéficiaires et un MVP RH."],
+["Ton positionnement","Pilote avec une base technique, pas architecte. Tu poses les bonnes questions aux architectes et tu fais trancher."],
+["Structure d'une réponse","La réponse, la preuve, le lien avec Corail. Une minute, pas plus."]],
+quiz:[
+["Combien de temps pour ta présentation ?",["30 secondes","90 secondes","3 minutes","5 minutes"],1,"Sur 30 minutes, 90 secondes suffisent : un fil rouge, trois preuves, pourquoi Corail."],
+["Comment terminer chaque réponse ?",["Par une question au recruteur","Par le lien avec Corail et ses vagues de migration","Par tes diplômes","Par un résumé de ta réponse"],1,"Le lien avec Corail montre que tu te projettes déjà dans la mission."],
+["Quelle preuve est la plus proche de Corail ?",["Edenred","L'Olivier","Hermès, avec Bolduc","Converteo"],2,"Bolduc, ce sont des entités autonomes qui convergent vers un socle commun et éteignent l'existant : le schéma de Corail."],
+["Quelle formulation choisir ?",["« Votre client Groupama »","« Le programme », « les entités », « on »","« Leur DSI »","« Vos équipes »"],1,"Parle comme un membre de l'équipe : c'est exactement ce qu'ils évaluent."],
+["Qui rencontres-tu très probablement ?",["Le DSI de Groupama","L'équipe Wavestone qui intervient sur Corail","Les DO des caisses","Un recruteur RH"],1,"L'invitation ne compte que des adresses Wavestone."]],
+oral:[
+{key:"pitch",q:"Présentez-vous.",t:90,p:[["Fil rouge","Je suis Johan Oyono, consultant Data et Produit chez Wivoo, avec un peu plus de cinq ans d'expérience entre le conseil et des postes côté client. Mon fil rouge : faire converger des données et des usages dispersés vers un socle commun, puis le faire adopter."],["Trois preuves","Chez Hermès, comme Product Owner Data, j'ai fait converger les données produit de 16 métiers et maisons vers un référentiel unique : plus de 50 000 références en six mois, les anciennes sources éteintes, et une adoption par tous les Data Managers. Chez L'Olivier Assurance, où j'étais Lead Data & Analytics avec une équipe de trois personnes, j'ai piloté le passage du tracking en server-side, puis la migration du reporting de Looker Studio sur BigQuery vers Power BI sur AWS ({olivier_dash}). Chez Edenred, dans un cadre SAFe, j'ai migré la mesure de l'ancienne app vers la nouvelle en gardant la continuité des KPI."],["Pourquoi Corail","Ce qui m'attire dans Corail, c'est ce mélange : l'assurance, un groupe à plusieurs entités, et une échéance fin 2027 qui oblige à faire trancher Métiers et IT."]],k:["socle commun","Hermès","Power BI sur AWS","continuité des KPI","fin 2027"]},
+{q:"Pourquoi cette mission ?",p:[["Réponse","L'assurance, que je connais de l'intérieur avec L'Olivier."],["Preuve","Un groupe à plusieurs entités, comme Hermès."],["Lien Corail","Et un programme avec une échéance, où il faut faire trancher : c'est là que je suis le plus utile."]],k:["assurance","plusieurs entités","échéance"]},
+{q:"Vous êtes plutôt technique ou fonctionnel ?",p:[["Réponse","Pilote avec une base technique."],["Preuve","SQL au quotidien, BigQuery, tracking server-side, Power BI."],["Limite assumée","Je ne suis pas architecte : je pose les bonnes questions aux architectes et je fais trancher."]],k:["pilote","base technique","pas architecte"]},
+{q:"Votre expérience du conseil chez des grands comptes ?",p:[["Réponse","Chez Converteo, neuf clients BtoC internationaux, dont EDF et Edenred."],["Preuve","Puis Hermès en mission."],["Lien Corail","Je sais m'intégrer vite dans une équipe client et dans une équipe de consultants."]],k:["Converteo","Hermès","intégration rapide"]},
+{q:"Disponibilité, rythme sur site ?",t:30,sim:false,p:[["Ta réponse","{dispo}"],["Rappel","Aligne-la avec Alice avant l'appel."]]},
+{key:"ask",q:"Avez-vous des questions ?",p:[["Le programme","Combien d'entités ont déjà basculé, combien restent ? Qu'est-ce qui a le plus freiné les premières vagues : la technique, la recette ou l'adhésion des DO ?"],["La cible","OCEAN et le Datawarehouse Groupe sont-ils la cible ? Sur quelles technologies, côté sources et côté cible ?"],["Le rôle","Le rôle couvre-t-il tout le programme ou un lot d'entités ? Qu'est-ce qui ferait dire dans trois mois que la mission est réussie ?"],["La suite","Quelle est la prochaine étape : une rencontre avec Groupama, et sous quel délai ?"]],k:["avancement","cible","périmètre du rôle","prochaine étape"]}]}
+];
+
+const NUMS=[["olivier_dash","Dashboards migrés vers Power BI","ex. 25 dashboards"],["olivier_duree","Durée de la migration BI","ex. 4 mois"],["olivier_users","Utilisateurs du reporting","ex. 40 utilisateurs"],["olivier_check","Vérification Power BI contre Looker Studio","ex. KPI rapprochés en SQL sur 3 mois"],["bolduc_src","Sources éteintes sur Bolduc","ex. 30 fichiers"],["dispo","Démarrage et jours sur site","ex. 5 janvier, 3 jours sur site"]];
+const RATE={ok:"Fluide",mid:"Hésitant",ko:"À retravailler"};
+
+MODS.forEach(m=>{
+  m.cards=m.cards.map((c,i)=>({id:m.id+"-c"+i,t:c[0],d:c[1],m}));
+  m.quiz=m.quiz.map((q,i)=>({id:m.id+"-q"+i,q:q[0],o:q[1],a:q[2],e:q[3],m}));
+  m.oral=m.oral.map((o,i)=>Object.assign(o,{id:m.id+"-o"+i,m,t:o.t||60}));
+});
+const ALL={cards:MODS.flatMap(m=>m.cards),quiz:MODS.flatMap(m=>m.quiz),oral:MODS.flatMap(m=>m.oral)};
+const MOD=id=>MODS.find(m=>m.id===id);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const RM=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+const KEY="corail-learn-v1";
+let S={box:{},qOk:{},oral:{},nums:{},view:null};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object")Object.assign(S,v)}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let R=null,tick=null,PULSE=null,GQ="";
+const mast=m=>{const c=m.cards.reduce((a,c)=>a+(S.box[c.id]||0),0)/(3*m.cards.length);const q=m.quiz.filter(q=>S.qOk[q.id]).length/m.quiz.length;const o=m.oral.filter(o=>S.oral[o.id]==="ok").length/m.oral.length;return .5*c+.3*q+.2*o};
+
+const fill=t=>esc(t).replace(/\{(\w+)\}/g,(_,k)=>{const v=String(S.nums[k]||MES_CHIFFRES[k]||"").trim();const n=NUMS.find(x=>x[0]===k);return v?`<mark class="num">${esc(v)}</mark>`:`<button class="gap" data-a="gotonum" data-k="${k}">à compléter : ${esc(n?n[1].toLowerCase():k)}</button>`});
+
+const coral=(m,seed,hue)=>{let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<4;i++)r();
+  const D=1+Math.round(m*4),L=15+m*15,P=[],T=[];
+  const br=(x,y,a,l,k)=>{a=Math.max(.38,Math.min(Math.PI-.38,a));const x2=x+Math.cos(a)*l,y2=y-Math.sin(a)*l,b=a+(r()-.5)*.7,cx=x+Math.cos(b)*l*.55,cy=y-Math.sin(b)*l*.55;
+    P.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${(1.8+k*1.4).toFixed(1)}"/>`);
+    if(k<=0){T.push(`<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${(1.4+m).toFixed(1)}"/>`);return}
+    const n=r()<.3?3:2;for(let i=0;i<n;i++){const sp=n===2?(i?-.45:.45):(i-1)*.55;br(x2,y2,a+sp+(r()-.5)*.3,l*(.7+r()*.12),k-1)}};
+  br(50,112,Math.PI/2+(r()-.5)*.25,L,D-1);if(D>2)br(47,112,Math.PI/2+.6,L*.62,D-2);
+  const p=P.join("");
+  return `<svg viewBox="-10 0 120 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><ellipse cx="50" cy="115" rx="30" ry="5" fill="#021820" opacity=".45"/><g fill="none" stroke="${hue}" stroke-linecap="round">${p}</g><g class="hl" fill="none" stroke="#fff" stroke-opacity=".3" stroke-linecap="round" transform="translate(-.7 -.3)">${p}</g><g fill="#ffe3d8">${T.join("")}</g></svg>`};
+
+function renderReef(){const v=S.view;
+  $("reefrow").innerHTML=MODS.map((m,i)=>{const x=mast(m),p=Math.round(x*100);return `<button class="rc${PULSE===m.id?" pulse":""}" data-mod="${m.id}" aria-current="${v.kind==="mod"&&v.mod===m.id}" aria-label="${esc(m.name)}, niveau ${p} %">${coral(x,i*7919+131,m.hue)}<span class="nm">${esc(m.short)}</span><span class="pc">${p} %</span></button>`}).join("");
+  PULSE=null;
+  const known=ALL.cards.filter(c=>(S.box[c.id]||0)>=2).length,qok=ALL.quiz.filter(q=>S.qOk[q.id]).length,ook=ALL.oral.filter(o=>S.oral[o.id]==="ok").length;
+  $("stats").innerHTML=`<div class="stat"><b>${known}<small>/${ALL.cards.length}</small></b><span>cartes sues</span></div><div class="stat"><b>${qok}<small>/${ALL.quiz.length}</small></b><span>questions réussies</span></div><div class="stat"><b>${ook}<small>/${ALL.oral.length}</small></b><span>oraux fluides</span></div>`;
+  document.querySelectorAll(".acts [data-a]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.a===v.kind)))}
+
+function renderHead(){const v=S.view;let h="",tabs="";
+  if(v.kind==="mod"){const m=MOD(v.mod),p=Math.round(mast(m)*100);
+    h=`<h2>${esc(m.name)}</h2><p>${esc(m.why)}</p><div class="lvl"><div class="meter"><i style="width:${p}%"></i></div><span>Niveau ${p} %</span></div>`;
+    tabs=[["fiche","L'essentiel"],["cards",`Flashcards (${m.cards.length})`],["quiz",`Quiz (${m.quiz.length})`],["oral",`Oral (${m.oral.length})`]].map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${v.tab===k}">${esc(l)}</button>`).join("")}
+  else if(v.kind==="session")h=`<h2>Session du jour</h2><p>Les cartes que tu sais le moins, les questions encore ratées et un oral, tous modules confondus. Une dizaine de minutes.</p>`;
+  else if(v.kind==="simu")h=`<h2>Simulation d'entretien</h2><p>Ta présentation en 90 secondes, cinq questions tirées au hasard, puis tes questions. Réponds à voix haute avant de voir la réponse modèle.</p>`;
+  else h=`<h2>Glossaire</h2><p>${ALL.cards.length} termes, de la recette au CDC. Chaque définition est aussi une flashcard.</p>`;
+  $("mh").innerHTML=h;$("tabs").innerHTML=tabs;$("tabs").hidden=!tabs;$("panel").className=tabs?"":"nohead"}
+
+const mk=(items,kind)=>{stopT();R={items,kind,i:0,flip:false,pick:null,know:0,again:0,good:0,el:0,t0:0,run:false,shown:false,kw:{},done:!items.length}};
+const qItem=q=>({type:"quiz",ref:q,ord:shuffle(q.o.map((_,i)=>i))});
+const byBox=l=>shuffle(l).sort((a,b)=>(S.box[a.id]||0)-(S.box[b.id]||0));
+function build(){const v=S.view;R=null;stopT();
+  if(v.kind==="mod"){const m=MOD(v.mod);
+    if(v.tab==="cards")mk(byBox(m.cards).map(c=>({type:"card",ref:c})),"cards");
+    else if(v.tab==="quiz")mk(shuffle(m.quiz).map(qItem),"quiz");
+    else if(v.tab==="oral")mk(m.oral.map(o=>({type:"oral",ref:o})),"oral")}
+  else if(v.kind==="session"){const cs=byBox(ALL.cards).slice(0,8),qs=shuffle(ALL.quiz.filter(q=>!S.qOk[q.id])).slice(0,4),os=shuffle(ALL.oral.filter(o=>!o.key&&o.sim!==false&&S.oral[o.id]!=="ok")).slice(0,1);
+    mk([...cs.map(c=>({type:"card",ref:c})),...qs.map(qItem),...os.map(o=>({type:"oral",ref:o}))],"session")}
+  else if(v.kind==="simu"){const P=MOD("pitch").oral,pitch=P.find(o=>o.key==="pitch"),ask=P.find(o=>o.key==="ask"),pool=shuffle(ALL.oral.filter(o=>!o.key&&o.sim!==false)).slice(0,5);
+    mk([pitch,...pool,ask].map(o=>({type:"oral",ref:o})),"simu")}}
+
+const dots=b=>`<span class="dots" aria-label="niveau ${b} sur 3">${[0,1,2].map(i=>`<i class="${i<b?"on":""}"></i>`).join("")}</span>`;
+function cardHTML(c){const f=R.flip,b=S.box[c.id]||0;
+  return `<div class="sc"${f?"":` data-a="flip" role="button" tabindex="0" aria-label="Retourner la carte"`}><div class="meta"><span>${esc(c.m.short)}</span>${dots(b)}</div><div class="term">${esc(c.t)}</div>${f?`<p class="def">${fill(c.d)}</p>`:`<p class="hint">Donne la définition à voix haute, puis retourne la carte.</p>`}</div>
+  <div class="row">${f?`<button class="btn" data-a="again">À revoir<kbd>1</kbd></button><button class="btn ok" data-a="know">Je sais<kbd>2</kbd></button>`:`<button class="btn main" data-a="flip">Retourner<kbd>Espace</kbd></button>`}</div>`}
+function quizHTML(it){const q=it.ref,p=R.pick;
+  return `<div class="sc"><div class="meta"><span>${esc(q.m.short)}</span>${S.qOk[q.id]?"<span>déjà réussie</span>":""}</div><div class="qq">${esc(q.q)}</div>
+  <div class="opts">${it.ord.map((i,pos)=>{const c=p==null?"":i===q.a?"right":i===p?"wrong":"dim";return `<button class="opt ${c}" data-a="pick" data-i="${i}"${p!=null?" disabled":""}><span class="k">${"ABCD"[pos]}</span><span>${esc(q.o[i])}</span></button>`}).join("")}</div>
+  ${p!=null?`<p class="exp"><b>${p===q.a?"Juste.":"Pas tout à fait."}</b> ${esc(q.e)}</p>`:""}</div>
+  ${p!=null?`<div class="row"><button class="btn main" data-a="next">Suivant<kbd>Entrée</kbd></button></div>`:""}`}
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function oralHTML(o){const r=S.oral[o.id];
+  return `<div class="sc"><div class="meta"><span>${esc(o.m.short)}, ${o.t} secondes</span>${r?`<span>Dernière fois : ${RATE[r]}</span>`:""}</div><div class="oq">« ${esc(o.q)} »</div>
+  <div class="timer"><span class="tm" id="tm">${fmt(o.t)}</span><div class="tb"><i id="tb"></i></div><button class="btn" data-a="tgl" id="tg">${R.run?"Pause":R.el?"Reprendre":"Démarrer"}</button></div>
+  ${R.shown?`<dl class="parts">${o.p.map(([l,t])=>`<dt>${esc(l)}</dt><dd>${fill(t)}</dd>`).join("")}</dl>${o.k?`<div class="kw"><span>Mots que tu as placés :</span>${o.k.map((k,i)=>`<button class="chip" data-a="kw" data-i="${i}" aria-pressed="${!!R.kw[i]}">${esc(k)}</button>`).join("")}</div>`:""}`:`<p class="hint">Lance le chrono et réponds à voix haute : la réponse, la preuve, le lien avec Corail. Puis compare avec la réponse modèle.</p>`}</div>
+  <div class="row">${R.shown?`<span class="rl">Comment c'était ?</span>${Object.entries(RATE).map(([k,l])=>`<button class="btn${k==="ok"?" ok":""}" data-a="rate" data-v="${k}">${l}</button>`).join("")}`:`<button class="btn main" data-a="show">Voir la réponse modèle</button><button class="btn" data-a="skip">Passer</button>`}</div>`}
+function endHTML(){const k=R.kind,n=R.items.length;let h,p;
+  if(!n){h="Rien à réviser ici";p="Tout est su. Lance une simulation d'entretien pour t'entraîner à l'oral."}
+  else if(k==="cards"){h=`${R.know} sues, ${R.again} à revoir`;p="Les cartes à revoir repassent en tête au prochain tour."}
+  else if(k==="quiz"){h=`${R.good} sur ${n}`;p=R.good===n?"Sans faute.":"Les questions ratées reviendront dans la session du jour."}
+  else if(k==="oral"){h="Tous les oraux du module sont passés";p="Refais demain ceux jugés hésitants, à voix haute et chronomètre en main."}
+  else if(k==="session"){h=`${R.know} cartes sues, ${R.good} bonnes réponses`;p="Reviens demain : la session repart de ce que tu sais le moins."}
+  else{h="Simulation terminée";p="Repasse les questions jugées hésitantes, puis relance : les questions changent à chaque fois."}
+  return `<div class="sc"><div class="term">${esc(h)}</div><p class="def">${esc(p)}</p></div><div class="row"><button class="btn main" data-a="restart">Recommencer</button>${S.view.kind!=="session"?`<button class="btn" data-a="session">Session du jour</button>`:""}${S.view.kind!=="simu"?`<button class="btn" data-a="simu">Simulation d'entretien</button>`:""}</div>`}
+function ficheHTML(m){const t=m.tbl;
+  return `<div class="pts">${m.fiche.map(([h,x])=>`<div class="pt"><h3>${esc(h)}</h3><p>${fill(x)}</p></div>`).join("")}</div>
+  ${t?`<h3 class="tt">${esc(t.title)}</h3><div class="scroll"><table class="stack"><thead><tr>${t.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(t.h[i])}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+  <div class="row"><button class="btn main" data-a="tab" data-t="cards">Passer aux flashcards</button><button class="btn" data-a="tab" data-t="quiz">Faire le quiz</button><button class="btn" data-a="tab" data-t="oral">S'entraîner à l'oral</button></div>`}
+function paintGlos(){const q=norm(GQ.trim()),el=$("gl");if(!el)return;const l=ALL.cards.filter(c=>!q||norm(c.t+" "+c.d).includes(q)).sort((a,b)=>a.t.localeCompare(b.t,"fr"));
+  el.innerHTML=l.length?l.map(c=>`<div class="gr"><div><b>${esc(c.t)}</b><span>${esc(c.m.short)}</span></div><p>${fill(c.d)}</p></div>`).join(""):`<p class="hint">Aucun terme ne correspond.</p>`}
+
+function renderPanel(){const v=S.view,P=$("panel");
+  if(v.kind==="mod"&&v.tab==="fiche"){P.innerHTML=ficheHTML(MOD(v.mod));return}
+  if(v.kind==="glos"){if(!$("gq"))P.innerHTML=`<label class="lab" for="gq">Chercher un terme</label><input id="gq" class="in" type="search" placeholder="ex. double run, SCD, OCEAN" value="${esc(GQ)}"><div id="gl" class="gl"></div>`;paintGlos();return}
+  if(!R)build();
+  if(R.done){P.innerHTML=endHTML();return}
+  const it=R.items[R.i],n=R.items.length,lab={card:"Carte",quiz:"Question",oral:"Oral"}[it.type];
+  P.innerHTML=`<div class="rh"><span>${lab} ${R.i+1} sur ${n}</span><div class="prog"><i style="width:${(R.i/n*100).toFixed(1)}%"></i></div></div>`+(it.type==="card"?cardHTML(it.ref):it.type==="quiz"?quizHTML(it):oralHTML(it.ref));
+  if(it.type==="oral")paintT()}
+function render(){renderReef();renderHead();renderPanel();save()}
+
+const elapsed=()=>R.el+(R.run?(Date.now()-R.t0)/1000:0);
+function paintT(){if(!R||R.done)return;const it=R.items[R.i];if(it.type!=="oral")return;const tm=$("tm"),tb=$("tb");if(!tm||!tb)return;const T=it.ref.t,e=elapsed(),left=T-e;
+  tm.textContent=left>=0?fmt(left):"+"+fmt(-left);tm.classList.toggle("over",left<0);tb.style.width=Math.min(100,e/T*100)+"%";tb.classList.toggle("over",left<0)}
+function stopT(){if(tick){clearInterval(tick);tick=null}}
+function next(){stopT();R.i++;R.flip=false;R.pick=null;R.el=0;R.run=false;R.shown=false;R.kw={};if(R.i>=R.items.length)R.done=true;render()}
+function go(v,sc){S.view=v;build();render();if(sc){const t=$("work").getBoundingClientRect().top;if(t>innerHeight*.6||t<0)$("work").scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}}
+const rstBox=()=>{$("rst").innerHTML=`<button class="btn" data-a="rst">Remettre à zéro</button>`};
+
+function act(a,d){const it=R&&!R.done?R.items[R.i]:null;
+  switch(a){
+  case "flip":if(it&&it.type==="card"){R.flip=true;renderPanel()}break;
+  case "again":S.box[it.ref.id]=Math.max(0,(S.box[it.ref.id]||0)-1);R.again++;next();break;
+  case "know":S.box[it.ref.id]=Math.min(3,(S.box[it.ref.id]||0)+1);R.know++;PULSE=it.ref.m.id;next();break;
+  case "pick":if(!it||R.pick!=null)break;R.pick=+d.i;if(R.pick===it.ref.a){R.good++;if(!S.qOk[it.ref.id])PULSE=it.ref.m.id;S.qOk[it.ref.id]=true}render();break;
+  case "next":case "skip":if(it)next();break;
+  case "tgl":if(R.run){R.el=elapsed();R.run=false;stopT()}else{R.t0=Date.now();R.run=true;tick=setInterval(paintT,250)}const g=$("tg");if(g)g.textContent=R.run?"Pause":"Reprendre";paintT();break;
+  case "show":R.shown=true;renderPanel();break;
+  case "kw":R.kw[d.i]=!R.kw[d.i];d.el.setAttribute("aria-pressed",String(R.kw[d.i]));break;
+  case "rate":S.oral[it.ref.id]=d.v;if(d.v==="ok")PULSE=it.ref.m.id;next();break;
+  case "restart":build();render();break;
+  case "session":case "simu":case "glos":go({kind:a},1);break;
+  case "mod":go({kind:"mod",mod:d.mod,tab:S.view.kind==="mod"?S.view.tab:"fiche"},1);break;
+  case "tab":go({kind:"mod",mod:S.view.mod,tab:d.t});break;
+  case "gotonum":{const x=$("n-"+d.k);if(x){x.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});x.focus({preventScroll:true})}}break;
+  case "rst":$("rst").innerHTML=`<p class="small">Toutes tes cartes, réponses et oraux seront effacés. Tes chiffres restent.</p><div class="row" style="margin-top:0"><button class="btn warn" data-a="rstok">Effacer</button><button class="btn" data-a="rstno">Annuler</button></div>`;break;
+  case "rstok":S.box={};S.qOk={};S.oral={};rstBox();build();render();break;
+  case "rstno":rstBox();break}}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-mod],[data-tab]");if(!b)return;
+  if(b.dataset.mod){act("mod",{mod:b.dataset.mod});return}
+  if(b.dataset.tab){act("tab",{t:b.dataset.tab});return}
+  e.preventDefault();act(b.dataset.a,{i:b.dataset.i,v:b.dataset.v,k:b.dataset.k,t:b.dataset.t,el:b})});
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.id==="gq"){GQ=t.value;paintGlos()}
+  else if(t.dataset&&t.dataset.k&&t.id.startsWith("n-")){S.nums[t.dataset.k]=t.value;save();if(S.view.kind==="glos")paintGlos();else renderPanel()}});
+document.addEventListener("submit",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey||!R||R.done)return;const it=R.items[R.i];
+  if(it.type==="card"){if(!R.flip&&(e.key===" "||e.key==="Enter")){e.preventDefault();act("flip",{})}else if(R.flip&&e.key==="1")act("again",{});else if(R.flip&&e.key==="2")act("know",{})}
+  else if(it.type==="quiz"){if(R.pick==null&&/^[1-4]$/.test(e.key)&&it.ord[+e.key-1]!=null)act("pick",{i:it.ord[+e.key-1]});else if(R.pick!=null&&e.key==="Enter"){e.preventDefault();act("next",{})}}});
+
+const boot=d=>{load();if(d&&d.S)Object.assign(S,d.S);
+  const v=S.view;if(!v||!v.kind||(v.kind==="mod"&&!MOD(v.mod))||!["mod","session","simu","glos"].includes(v.kind))S.view={kind:"session"};
+  $("nums").innerHTML=NUMS.map(([k,l,ph])=>`<label for="n-${k}">${esc(l)}</label><input id="n-${k}" class="in" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S.nums[k]||MES_CHIFFRES[k]||"")}">`).join("");
+  rstBox();build();render()};
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
